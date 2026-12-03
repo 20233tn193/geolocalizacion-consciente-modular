@@ -1,0 +1,344 @@
+/* =============================================================================
+   styles.css — Estilos de la PWA de geolocalización consciente
+   Sin frameworks externos. Variables CSS para mantener una paleta coherente.
+   ============================================================================= */
+
+/* :root guarda tokens reutilizables (colores, tipografía, radios, sombra) */
+:root {
+  --color-fondo-1: #ecfdf5; /* Fondo base verdoso claro */
+  --color-fondo-2: #ccfbf1; /* Segundo tono del gradiente */
+  --color-fondo-3: #99f6e4; /* Tercer tono del gradiente */
+  --color-texto: #134e4a; /* Texto principal (verde muy oscuro) */
+  --color-muted: #3f766f; /* Texto secundario / subtítulos */
+  --color-acento: #0f766e; /* Botones y marca */
+  --color-acento-hover: #0d9488; /* Hover de botones principales */
+  --color-superficie: rgba(255, 255, 255, 0.86); /* Paneles semitransparentes */
+  --color-borde: rgba(15, 118, 110, 0.18); /* Bordes suaves */
+  --color-error: #b91c1c; /* Texto de error */
+  --color-error-bg: #fef2f2; /* Fondo del mensaje de error */
+  --color-alta: #166534; /* Texto "Precisión GPS Alta" */
+  --color-alta-bg: #dcfce7; /* Fondo verde de esa etiqueta */
+  --color-aprox: #92400e; /* Texto "Ubicación Aproximada" */
+  --color-aprox-bg: #ffedd5; /* Fondo ámbar de esa etiqueta */
+  --radio: 12px; /* Border-radius estándar de paneles */
+  --sombra: 0 18px 40px rgba(15, 118, 110, 0.12); /* Sombra suave de paneles */
+  --fuente-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; /* Títulos */
+  --fuente-cuerpo: "Source Sans Pro", "Segoe UI", "Helvetica Neue", sans-serif; /* Cuerpo */
+}
+
+/* Reset mínimo: el padding no suma ancho extra en ningún elemento */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* html y body ocupan al menos toda la ventana */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+/* Tipografía y color base del documento */
+body {
+  font-family: var(--fuente-cuerpo);
+  color: var(--color-texto);
+  background: var(--color-fondo-1);
+  line-height: 1.5;
+}
+
+/* Capa fija detrás del contenido: atmósfera con gradientes (no es contenido) */
+.fondo {
+  position: fixed; /* Se queda pegada a la ventana al hacer scroll */
+  inset: 0; /* top/right/bottom/left = 0 */
+  z-index: -1; /* Detrás de todo el contenido */
+  background:
+    radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.45), transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(20, 184, 166, 0.28), transparent 36%),
+    linear-gradient(160deg, var(--color-fondo-1), var(--color-fondo-2) 48%, var(--color-fondo-3));
+}
+
+/* Contenedor centrado con ancho máximo cómodo de lectura */
+.contenedor {
+  width: min(720px, calc(100% - 2rem)); /* Nunca más de 720px; deja márgenes laterales */
+  margin: 0 auto; /* Centrado horizontal */
+  padding: 2.5rem 0 3.5rem; /* Aire arriba y abajo */
+}
+
+/* Bloque de marca + título */
+.encabezado {
+  margin-bottom: 1.75rem;
+  animation: entrar 0.55s ease both; /* Aparece con un leve fade/slide */
+}
+
+/* Nombre del módulo en mayúsculas pequeñas */
+.marca {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-acento);
+}
+
+/* Título hero: tipografía display y tamaño fluido */
+.encabezado h1 {
+  margin: 0 0 0.6rem;
+  font-family: var(--fuente-display);
+  font-size: clamp(2rem, 5vw, 2.75rem); /* Escala entre móvil y escritorio */
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Frase de apoyo bajo el título */
+.subtitulo {
+  margin: 0;
+  max-width: 38ch; /* Limita el ancho de línea para lectura */
+  color: var(--color-muted);
+  font-size: 1.05rem;
+}
+
+/* Paneles interactivos: acción, demos y tarjetas (Pre-Permiso / resultado / Plan B) */
+.panel-accion,
+.panel-extra,
+.tarjeta {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  backdrop-filter: blur(10px); /* Vidrio suave sobre el fondo */
+  padding: 1.25rem 1.35rem;
+  margin-bottom: 1rem;
+  animation: entrar 0.55s ease both;
+}
+
+/* Escalonamos la entrada para dar sensación de jerarquía */
+.panel-accion {
+  animation-delay: 0.08s;
+}
+
+.tarjeta {
+  animation-delay: 0.12s;
+}
+
+.panel-extra {
+  animation-delay: 0.18s;
+}
+
+/* Títulos dentro de paneles */
+.tarjeta h2,
+.panel-extra h2 {
+  margin: 0 0 0.55rem;
+  font-family: var(--fuente-display);
+  font-size: 1.35rem;
+}
+
+/* Párrafos de apoyo dentro de paneles */
+.tarjeta p,
+.panel-extra p {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+}
+
+/* Fila flexible de botones (se apila en móvil) */
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Estilo base de todos los botones */
+.btn {
+  appearance: none; /* Quita el look nativo del SO */
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 1.2rem;
+  font: inherit; /* Hereda tipografía del body */
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Ligero levantamiento al pasar el cursor */
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Vuelve a su sitio al hacer clic */
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Botón principal (acción primaria: adjuntar / confirmar / guardar) */
+.btn-principal {
+  background: var(--color-acento);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(15, 118, 110, 0.28);
+}
+
+.btn-principal:hover {
+  background: var(--color-acento-hover);
+}
+
+/* Botón secundario (cancelar / demos) */
+.btn-secundario {
+  background: transparent;
+  color: var(--color-acento);
+  border: 1.5px solid rgba(15, 118, 110, 0.35);
+}
+
+.btn-secundario:hover {
+  background: rgba(15, 118, 110, 0.08);
+}
+
+/* Texto "Obteniendo coordenadas..." */
+.estado-carga {
+  margin: 0.85rem 0 0;
+  color: var(--color-acento);
+  font-weight: 600;
+}
+
+/* Caja de error (TIMEOUT, denegado, etc.) */
+.mensaje-error {
+  margin: 0.85rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-weight: 600;
+}
+
+/* Rejilla 2 columnas para lat/lon/precisión/hora */
+.datos-geo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+  margin: 0 0 1rem;
+}
+
+/* Cada celda puede encogerse sin romper el layout */
+.datos-geo div {
+  min-width: 0;
+}
+
+/* Etiqueta del dato (LATITUD, LONGITUD...) */
+.datos-geo dt {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+/* Valor del dato */
+.datos-geo dd {
+  margin: 0.2rem 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* Alinea dígitos en columnas */
+  word-break: break-word;
+}
+
+/* Chip visual de calidad de señal */
+.etiqueta-precision {
+  display: inline-block;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* Variante verde: accuracy < 30 m */
+.etiqueta-precision.alta {
+  background: var(--color-alta-bg);
+  color: var(--color-alta);
+}
+
+/* Variante ámbar: accuracy ≥ 30 m (Wi-Fi / IP) */
+.etiqueta-precision.aproximada {
+  background: var(--color-aprox-bg);
+  color: var(--color-aprox);
+}
+
+/* Label del select del Plan B */
+.plan-b label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+/* Select de zona manual */
+.plan-b select {
+  width: 100%;
+  margin-bottom: 0.9rem;
+  padding: 0.7rem 0.8rem;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-texto);
+  font: inherit;
+}
+
+/* Caja de ayuda cuando el permiso está denegado */
+.ayuda {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.95rem;
+}
+
+/* Confirmación "Zona registrada: ..." */
+.zona-confirmada {
+  margin: 0.9rem 0 0;
+  font-weight: 700;
+  color: var(--color-acento);
+}
+
+/* Oculta visualmente pero deja el texto para lectores de pantalla */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Animación de entrada suave (opacidad + desplazamiento vertical) */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Ajustes para pantallas estrechas */
+@media (max-width: 560px) {
+  .contenedor {
+    width: min(100% - 1.25rem, 720px);
+    padding-top: 1.75rem;
+  }
+
+  /* En móvil, datos en una sola columna */
+  .datos-geo {
+    grid-template-columns: 1fr;
+  }
+
+  /* Botones apilados a ancho completo */
+  .acciones {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}

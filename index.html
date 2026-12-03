@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- Documento HTML5 de la PWA de geolocalización consciente -->
+<html lang="es">
+<head>
+  <!-- Codificación UTF-8 para acentos y eñes -->
+  <meta charset="UTF-8">
+  <!-- Escala correcta en móviles (evita zoom raro en iPhone/Android) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Color de la barra del sistema cuando la PWA está instalada -->
+  <meta name="theme-color" content="#0f766e">
+  <!-- Descripción corta (SEO / compartir enlace) -->
+  <meta name="description" content="Geolocalización consciente y modular con Pre-Permiso UX">
+  <!-- Manifiesto PWA: nombre, iconos, start_url, display standalone -->
+  <link rel="manifest" href="./manifest.json">
+  <!-- Hoja de estilos propia (sin frameworks CSS externos) -->
+  <link rel="stylesheet" href="./styles.css">
+  <!-- Título que aparece en la pestaña del navegador -->
+  <title>Geo Consciente — Ubicación Modular</title>
+</head>
+<body>
+  <!-- Capa decorativa de fondo (gradientes); no contiene contenido interactivo -->
+  <div class="fondo"></div>
+
+  <!-- Contenido principal de la aplicación -->
+  <main class="contenedor">
+    <!-- Encabezado / marca de la práctica -->
+    <header class="encabezado">
+      <!-- Nombre del producto/módulo (señal de marca) -->
+      <p class="marca">Geo Helper</p>
+      <!-- Título principal de la pantalla -->
+      <h1>Ubicación consciente</h1>
+      <!-- Frase de apoyo: resume Pre-Permiso + Plan B -->
+      <p class="subtitulo">
+        Solicita coordenadas solo cuando las necesitas, con consentimiento previo
+        y un plan B si el GPS no responde.
+      </p>
+    </header>
+
+    <!-- Panel con el botón que inicia TODO el flujo (gesto de usuario = requisito iOS) -->
+    <section class="panel-accion" aria-labelledby="titulo-accion">
+      <!-- Título solo para lectores de pantalla (visually-hidden) -->
+      <h2 id="titulo-accion" class="visually-hidden">Adjuntar ubicación</h2>
+      <!-- Botón principal: al hacer clic consulta el permiso y decide qué UI mostrar -->
+      <button type="button" id="btn-adjuntar" class="btn btn-principal">
+        Adjuntar mi ubicación
+      </button>
+      <!-- Indicador de "cargando" mientras getCurrentPosition trabaja (inicia oculto) -->
+      <p id="estado-carga" class="estado-carga" hidden></p>
+      <!-- Mensaje de error accesible (role=alert) para TIMEOUT / denegado / etc. -->
+      <p id="mensaje-error" class="mensaje-error" role="alert" hidden></p>
+    </section>
+
+    <!-- =====================================================================
+         TARJETA DE PRE-PERMISO
+         Se muestra SOLO cuando Permissions API reporta estado === 'prompt'.
+         Explica el "por qué" ANTES de lanzar el diálogo nativo del sistema.
+         ===================================================================== -->
+    <section id="tarjeta-prepermiso" class="tarjeta" hidden>
+      <h2>¿Por qué pedimos tu ubicación?</h2>
+      <p>
+        Usaremos tus coordenadas solo para etiquetar este reporte técnico.
+        No se almacenan de forma permanente ni se comparten con terceros.
+        El diálogo nativo del sistema aparecerá a continuación.
+      </p>
+      <div class="acciones">
+        <!-- Este clic SÍ dispara getCurrentPosition (gesto válido en Safari/iOS) -->
+        <button type="button" id="btn-confirmar-geo" class="btn btn-principal">
+          Sí, compartir ubicación
+        </button>
+        <!-- Si el usuario no quiere GPS, abrimos el Plan B (selector manual) -->
+        <button type="button" id="btn-cancelar-prepermiso" class="btn btn-secundario">
+          Prefiero elegir zona
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         RESULTADO + DIAGNÓSTICO DE PRECISIÓN (coords.accuracy)
+         Se llena desde app.js → renderizarResultadoUbicacion()
+         ===================================================================== -->
+    <section id="resultado-ubicacion" class="tarjeta resultado" hidden>
+      <h2>Ubicación obtenida</h2>
+      <!-- Lista de definición: pares etiqueta/valor de la lectura GPS -->
+      <dl class="datos-geo">
+        <div>
+          <dt>Latitud</dt>
+          <!-- Se reemplaza con ubicacion.latitud.toFixed(6) -->
+          <dd id="dato-latitud">—</dd>
+        </div>
+        <div>
+          <dt>Longitud</dt>
+          <!-- Se reemplaza con ubicacion.longitud.toFixed(6) -->
+          <dd id="dato-longitud">—</dd>
+        </div>
+        <div>
+          <dt>Precisión</dt>
+          <!-- Se reemplaza con precisionMetros + " m" -->
+          <dd id="dato-precision">—</dd>
+        </div>
+        <div>
+          <dt>Capturada</dt>
+          <!-- Se reemplaza con new Date(timestamp).toLocaleString() -->
+          <dd id="dato-timestamp">—</dd>
+        </div>
+      </dl>
+      <!-- Etiqueta visual: "Precisión GPS Alta" (<30 m) o "Ubicación Aproximada..." -->
+      <p id="etiqueta-precision" class="etiqueta-precision"></p>
+    </section>
+
+    <!-- =====================================================================
+         PLAN B OBLIGATORIO: selector manual de zona
+         Aparece si: permiso denied, TIMEOUT, POSITION_UNAVAILABLE o cancelación.
+         ===================================================================== -->
+    <section id="selector-manual" class="tarjeta plan-b" hidden>
+      <h2>Selecciona tu zona manualmente</h2>
+      <!-- Ayuda extra: solo se muestra cuando estado === 'denied' -->
+      <p id="ayuda-permiso-denegado" class="ayuda" hidden>
+        El permiso de ubicación está bloqueado. En Chrome o Edge abre el candado
+        de la barra de direcciones → Permisos del sitio → Ubicación → Permitir.
+        En Safari: Ajustes → Safari → Ubicación. Luego recarga esta página.
+      </p>
+      <!-- Etiqueta asociada al select por el atributo for/id -->
+      <label for="zona-manual">Zona / colonia / municipio</label>
+      <!-- Opciones de zona; el value es lo que guarda app.js -->
+      <select id="zona-manual" name="zona">
+        <option value="">— Elige una zona —</option>
+        <option value="centro">Centro</option>
+        <option value="norte">Zona Norte</option>
+        <option value="sur">Zona Sur</option>
+        <option value="oriente">Zona Oriente</option>
+        <option value="poniente">Zona Poniente</option>
+        <option value="utez">Campus UTEZ</option>
+      </select>
+      <!-- Confirma la zona elegida sin usar GPS -->
+      <button type="button" id="btn-guardar-zona" class="btn btn-principal">
+        Guardar zona
+      </button>
+      <!-- Feedback de confirmación tras guardar -->
+      <p id="zona-confirmada" class="zona-confirmada" hidden></p>
+    </section>
+
+    <!-- =====================================================================
+         DEMOSTRACIÓN DE REUTILIZACIÓN DEL MÓDULO
+         Dos botones = dos flujos distintos, mismo geo-helper.js
+         ===================================================================== -->
+    <section class="panel-extra" aria-labelledby="titulo-extra">
+      <h2 id="titulo-extra">Otras lecturas con el mismo módulo</h2>
+      <p>El helper se reutiliza con distintas opciones de precisión.</p>
+      <div class="acciones">
+        <!-- Usa enableHighAccuracy: true (GPS fino, más lento) -->
+        <button type="button" id="btn-reporte" class="btn btn-secundario">
+          Enviar reporte con GPS
+        </button>
+        <!-- Usa enableHighAccuracy: false (ideal laptops / sin chip GPS) -->
+        <button type="button" id="btn-sucursales" class="btn btn-secundario">
+          Sucursales cercanas (baja precisión)
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORDEN OBLIGATORIO: primero el helper (funciones globales), luego app.js -->
+  <script src="./geo-helper.js"></script>
+  <!-- app.js consume obtenerUbicacionActual / consultarEstadoPermisoGeo -->
+  <script src="./app.js"></script>
+</body>
+</html>
